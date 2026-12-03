@@ -1,0 +1,389 @@
+```html
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>eFootball BO3 Official League</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Kanit', 'sans-serif'],
+                        esport: ['Chakra Petch', 'sans-serif'],
+                    },
+                    colors: {
+                        ef: {
+                            bg: '#070B19',
+                            card: '#0F172A',
+                            cardHover: '#162038',
+                            border: '#1E293B',
+                            yellow: '#FACC15',
+                            cyan: '#00F0FF',
+                            blue: '#1D4ED8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070B19;
+            color: #F8FAFC;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans pb-24">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#09122C]/95 backdrop-blur border-b border-ef-cyan/25">
+        <div class="max-w-2xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-ef-yellow text-ef-bg font-esport font-bold text-xl flex items-center justify-center shrink-0">
+                    eF
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-esport font-bold text-base sm:text-lg text-white truncate">
+                            eFOOTBALL <span class="text-ef-yellow">BO3 LEAGUE</span>
+                        </h1>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                            LIVE
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-ef-cyan truncate">ลีกหลักห้องเดียว • ชนะ 2 ใน 3 เกม</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="syncFromCloud(true)" class="px-2.5 py-1.5 rounded-xl bg-ef-card hover:bg-ef-cardHover border border-ef-cyan/40 text-ef-cyan text-[11px] font-bold">
+                    ซิงก์
+                </button>
+                <div id="header-account-area" class="flex items-center gap-1.5">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Message Box -->
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div id="toast-text" class="bg-ef-card border border-ef-cyan text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg whitespace-nowrap"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-3.5 pt-4 space-y-4">
+
+        <!-- TAB 1: HORIZONTAL RANKING BARS -->
+        <section id="panel-standings" class="tab-panel active space-y-3">
+            <div id="account-banner"></div>
+
+            <div class="bg-ef-card border border-ef-border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-bold text-white">ตารางอันดับแนวนอน (BO3)</h2>
+                    <p id="mode-caption" class="text-[11px] text-slate-400">เรียงตามแต้มลีก (PTS) → ผลต่างเกม → ประตูได้เสีย</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-mode-pts" onclick="changeMode('pts')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-yellow text-ef-bg">
+                        แต้มลีก
+                    </button>
+                    <button type="button" id="btn-mode-elo" onclick="changeMode('elo')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-bg text-slate-400 border border-ef-border">
+                        Elo
+                    </button>
+                    <button type="button" onclick="copyShareText()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-cyan/15 text-ef-cyan border border-ef-cyan/40">
+                        แชร์
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between px-3 text-[10px] font-semibold text-slate-400">
+                <span>อันดับ • ผู้เล่น & สถิติ</span>
+                <div class="flex items-center gap-3">
+                    <span id="col-score-label" class="text-ef-yellow">PTS</span>
+                    <span class="w-11 text-center">ขึ้น/ลง</span>
+                </div>
+            </div>
+
+            <div id="ranking-bars-container" class="space-y-2">
+                <!-- Rendered by JS -->
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1">
+                <div class="flex items-center gap-3">
+                    <span class="text-emerald-400 font-semibold">▲ ขึ้น</span>
+                    <span class="text-rose-400 font-semibold">▼ ลง</span>
+                    <span class="text-slate-400">▬ คงที่</span>
+                </div>
+                <span id="series-count-label" class="text-ef-cyan font-medium">0 ซีรีส์</span>
+            </div>
+        </section>
+
+        <!-- TAB 2: RECORD BO3 MATCH -->
+        <section id="panel-record" class="tab-panel space-y-3">
+            <div class="bg-ef-card border border-ef-border rounded-2xl p-4 space-y-4">
+                <div class="flex items-center justify-between border-b border-ef-border pb-3">
+                    <h2 class="text-base font-bold text-white">ส่งผลแข่ง (Best of 3)</h2>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-ef-cyan/15 text-ef-cyan border border-ef-cyan/30 font-semibold">
+                        ผู้ส่ง: <span id="current-submitter-label">-</span>
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-11 gap-2 items-center">
+                    <div class="col-span-5">
+                        <label class="block text-[11px] text-ef-yellow mb-1 text-center">ผู้เล่น 1</label>
+                        <select id="select-p1" onchange="refreshMatchPreview()" class="w-full bg-ef-bg border border-ef-border rounded-xl px-2.5 py-2.5 text-sm text-white outline-none"></select>
+                    </div>
+                    <div class="col-span-1 text-center font-esport font-bold text-sm text-ef-cyan pt-4">VS</div>
+                    <div class="col-span-5">
+                        <label class="block text-[11px] text-ef-cyan mb-1 text-center">ผู้เล่น 2</label>
+                        <select id="select-p2" onchange="refreshMatchPreview()" class="w-full bg-ef-bg border border-ef-border rounded-xl px-2.5 py-2.5 text-sm text-white outline-none"></select>
+                    </div>
+                </div>
+
+                <!-- Series Score Preview -->
+                <div class="bg-ef-bg border border-ef-border rounded-2xl p-3 flex items-center justify-between">
+                    <div class="text-center flex-1">
+                        <div id="prev-p1-name" class="text-xs text-slate-400 truncate">ผู้เล่น 1</div>
+                        <div id="prev-p1-wins" class="font-esport font-bold text-3xl text-ef-yellow">0</div>
+                    </div>
+                    <div class="text-center px-2">
+                        <span id="prev-series-status" class="text-[11px] px-2.5 py-1 rounded-full bg-ef-card border border-ef-border text-slate-300 font-semibold">
+                            กรอกผล 2 เกม
+                        </span>
+                    </div>
+                    <div class="text-center flex-1">
+                        <div id="prev-p2-name" class="text-xs text-slate-400 truncate">ผู้เล่น 2</div>
+                        <div id="prev-p2-wins" class="font-esport font-bold text-3xl text-ef-cyan">0</div>
+                    </div>
+                </div>
+
+                <!-- 3 Games -->
+                <div id="games-list" class="space-y-2.5">
+                    <!-- Game 1, 2, 3 generated cleanly -->
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">โน้ตเพิ่มเติม (ไม่บังคับ)</label>
+                    <input id="match-note-input" type="text" placeholder="เช่น ปิดซีรีส์ 2-0 หรือ เกม 3 ยิงจุดโทษ..." class="w-full bg-ef-bg border border-ef-border rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                </div>
+
+                <button type="button" id="btn-save-series" onclick="submitBO3Series()" class="w-full py-3.5 rounded-xl bg-ef-yellow hover:bg-yellow-300 text-ef-bg font-bold text-base transition">
+                    บันทึกผลการแข่งขัน BO3
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 3: HISTORY -->
+        <section id="panel-history" class="tab-panel space-y-3">
+            <h2 class="text-base font-bold text-white px-1">ประวัติการแข่งขัน BO3</h2>
+            <div id="history-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- TAB 4: ONE-TIME ACCOUNT & PLAYERS -->
+        <section id="panel-account" class="tab-panel space-y-4">
+            <!-- One-time Registration Box -->
+            <div class="bg-ef-card border border-ef-yellow/40 rounded-2xl p-4 space-y-3">
+                <div>
+                    <h2 class="text-base font-bold text-white">ลงทะเบียนชื่อบัญชี (ครั้งเดียว)</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">กรอกชื่อแค่ครั้งเดียว เช่น "ทอง" ระบบจะล็อกบัญชีนี้ไว้ในเครื่องนี้ตลอด ไม่สามารถสลับไปใช้ชื่ออื่นได้</p>
+                </div>
+
+                <div id="locked-account-notice" class="hidden bg-ef-bg border border-ef-cyan/40 rounded-xl p-3 text-xs text-slate-300">
+                    <!-- Rendered by JS when account is locked -->
+                </div>
+
+                <div id="register-form-row" class="flex gap-2">
+                    <input id="reg-name-input" type="text" maxlength="25" placeholder="พิมพ์ชื่อของคุณ เช่น ทอง" class="flex-1 bg-ef-bg border border-ef-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    <button type="button" onclick="registerOneTimeAccount()" class="px-4 py-2.5 rounded-xl bg-ef-yellow hover:bg-yellow-300 text-ef-bg font-bold text-sm shrink-0">
+                        ลงทะเบียน
+                    </button>
+                </div>
+            </div>
+
+            <!-- Roster List -->
+            <div class="bg-ef-card border border-ef-border rounded-2xl p-4 space-y-2">
+                <h3 class="text-sm font-bold text-white">ผู้เล่นทั้งหมดในลีก</h3>
+                <div id="roster-list" class="divide-y divide-ef-border"></div>
+            </div>
+
+            <!-- Cloud League Sync Settings -->
+            <div class="bg-ef-card border border-ef-cyan/30 rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-white">ซิงก์ฐานข้อมูลลีกข้ามเครื่อง (รหัสห้องลีก)</h3>
+                    <span id="cloud-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">พร้อมใช้งาน</span>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                    ใส่ URL ฐานข้อมูล Firebase Realtime Database (เช่น <span class="text-ef-cyan">https://xxx-default-rtdb.firebaseio.com</span>) และตั้งรหัสห้องให้ตรงกัน ทุกเครื่องจะเห็นรายชื่อผู้เล่นที่ลงทะเบียนและผลแข่ง BO3 ร่วมกันจริง
+                </p>
+                <div class="space-y-2">
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">URL ฐานข้อมูล Firebase Realtime Database</label>
+                        <input id="cloud-db-url-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full bg-ef-bg border border-ef-border rounded-xl px-3 py-2 text-xs text-white outline-none">
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <div class="flex-1">
+                            <label class="block text-[10px] text-slate-400 mb-1">รหัสห้องลีก</label>
+                            <input id="cloud-room-input" type="text" maxlength="32" placeholder="เช่น ef_bo3_7492" class="w-full bg-ef-bg border border-ef-border rounded-xl px-3 py-2 text-xs text-white outline-none">
+                        </div>
+                        <button type="button" onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-ef-card hover:bg-ef-cardHover border border-ef-cyan/40 text-ef-cyan text-xs font-bold shrink-0">
+                            คัดลอกรหัส
+                        </button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="saveCloudConfig()" class="px-3.5 py-2 rounded-xl bg-ef-cyan text-ef-bg text-xs font-bold">
+                        บันทึก & ซิงก์ทันที
+                    </button>
+                    <button type="button" onclick="syncFromCloud(true)" class="px-3.5 py-2 rounded-xl bg-ef-bg border border-ef-border text-xs text-slate-200 font-semibold">
+                        ดึงข้อมูลล่าสุด
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="button" onclick="resetDemoLeague()" class="px-3.5 py-2 rounded-xl bg-ef-card hover:bg-ef-cardHover border border-ef-border text-xs text-slate-300">
+                    รีเซ็ตข้อมูลลีก
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0A1022]/95 backdrop-blur border-t border-ef-border px-2 py-1.5">
+        <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1">
+            <button type="button" data-nav="standings" onclick="switchTab('standings')" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-ef-yellow font-semibold text-xs">
+                <span>🏆</span>
+                <span class="text-[11px] mt-0.5">อันดับ</span>
+            </button>
+            <button type="button" data-nav="record" onclick="switchTab('record')" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs">
+                <span>➕</span>
+                <span class="text-[11px] mt-0.5">ส่งผลแข่ง</span>
+            </button>
+            <button type="button" data-nav="history" onclick="switchTab('history')" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs">
+                <span>📜</span>
+                <span class="text-[11px] mt-0.5">ประวัติ</span>
+            </button>
+            <button type="button" data-nav="account" onclick="switchTab('account')" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs">
+                <span>👤</span>
+                <span class="text-[11px] mt-0.5">บัญชี</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // ==========================================
+        // STATE & PERMANENT ONE-TIME ACCOUNT
+        // ==========================================
+        const STORAGE_KEY = 'efootball_bo3_league_clean_v1';
+        const SESSION_ACC_KEY = 'efootball_bo3_my_acc_clean_id';
+        const CLOUD_CFG_KEY = 'efootball_bo3_cloud_cfg_v1';
+        const DEFAULT_DB_URL = 'https://efootball-league-bdd70-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const DEFAULT_ROOM_CODE = 'ef_bo3_7492';
+        const PUBLIC_ROOM_ENDPOINT = 'https://api.npoint.io/bins/';
+
+        let rankingMode = 'pts'; // 'pts' or 'elo'
+        let currentAccountId = null;
+        let cloudConfig = { dbUrl: '', roomCode: DEFAULT_ROOM_CODE };
+        let isSyncing = false;
+        let leagueData = {
+            accounts: [],
+            players: [],
+            matches: []
+        };
+
+        let gameDrafts = [
+            { h: 0, a: 0, pk: null },
+            { h: 0, a: 0, pk: null },
+            { h: 0, a: 0, pk: null }
+        ];
+
+        function defaultData() {
+            return {
+                accounts: [],
+                players: [],
+                matches: []
+            };
+        }
+
+        function toArraySafe(val) {
+            if (!val) return [];
+            if (Array.isArray(val)) return val.filter(Boolean);
+            if (typeof val === 'object') {
+                return Object.keys(val)
+                    .sort((a, b) => {
+                        const na = Number(a);
+                        const nb = Number(b);
+                        if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+                        return String(a).localeCompare(String(b));
+                    })
+                    .map(k => val[k])
+                    .filter(Boolean);
+            }
+            return [];
+        }
+
+        function extractLeaguePayload(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            const container = (raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data))
+                ? raw.data
+                : raw;
+
+            const hasKnownKeys =
+                Object.prototype.hasOwnProperty.call(container, 'players') ||
+                Object.prototype.hasOwnProperty.call(container, 'matches') ||
+                Object.prototype.hasOwnProperty.call(container, 'accounts');
+
+            if (!hasKnownKeys) return null;
+
+            const rawAccounts = toArraySafe(container.accounts);
+            const rawPlayers = toArraySafe(container.players);
+            const rawMatches = toArraySafe(container.matches);
+
+            const accounts = rawAccounts
+                .filter(a => a && typeof a === 'object' && a.id && a.name)
+                .map(a => ({
+                    id: String(a.id),
+                    name: String(a.name).trim(),
+                    playerId: a.playerId ? String(a.playerId) : ''
+                }))
+                .filter(a => a.name.length > 0);
+
+            const players = rawPlayers
+                .filter(p => p && typeof p === 'object' && p.id && p.name)
+                .map(p => ({
+                    id: String(p.id),
+                    name: String(p.name).trim(),
+                    accountId: p.accountId ? String(p.accountId) : ''
+                }))
+                .filter(p => p.name.length > 0);
+
+            const matches = rawMatches
+                .filter(m => m && typeof m === 'object' && m.id && m.homeId && m.awayId)
+                .map(m => ({
+                    id: String(m.id),
+                    homeId: String(m.homeId),
+                    awayId: String(m.awayId),
+                    games: toArraySafe(m.games).map(g => ({
+                        h: Math.max(0, Number(g && g.h) || 0),
+                        a: Math.max(0, Number(g && g.a) || 0),
+                        pk: (g && (g.pk === 'p1' || g.pk === 'p2')) ? g.pk : null
+                    })),
+                    note: typeof m.nota
