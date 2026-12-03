@@ -1,115 +1,84 @@
-```html
 <!DOCTYPE html>
 <html lang="th" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>eFootball BO3 Official League</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Kanit', 'sans-serif'],
-                        esport: ['Chakra Petch', 'sans-serif'],
-                    },
-                    colors: {
-                        ef: {
-                            bg: '#070B19',
-                            card: '#0F172A',
-                            cardHover: '#162038',
-                            border: '#1E293B',
-                            yellow: '#FACC15',
-                            cyan: '#00F0FF',
-                            blue: '#1D4ED8',
+        if (window.tailwind) {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Kanit', 'sans-serif'],
+                            esport: ['Chakra Petch', 'sans-serif']
+                        },
+                        colors: {
+                            ef: {
+                                bg: '#070B19',
+                                card: '#0F172A',
+                                cardHover: '#162038',
+                                border: '#1E293B',
+                                yellow: '#FACC15',
+                                cyan: '#00F0FF',
+                                blue: '#1D4ED8'
+                            }
                         }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
-        body {
-            background-color: #070B19;
-            color: #F8FAFC;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .tab-panel {
-            display: none;
-        }
-        .tab-panel.active {
-            display: block;
-            animation: fadeIn 0.2s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        body { background-color: #070B19; color: #F8FAFC; -webkit-tap-highlight-color: transparent; font-family: 'Kanit', sans-serif; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        button:disabled { cursor: not-allowed; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans pb-24">
 
-    <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-[#09122C]/95 backdrop-blur border-b border-ef-cyan/25">
         <div class="max-w-2xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-ef-yellow text-ef-bg font-esport font-bold text-xl flex items-center justify-center shrink-0">
-                    eF
-                </div>
+                <div class="w-10 h-10 rounded-xl bg-ef-yellow text-ef-bg font-esport font-bold text-xl flex items-center justify-center shrink-0">eF</div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <h1 class="font-esport font-bold text-base sm:text-lg text-white truncate">
-                            eFOOTBALL <span class="text-ef-yellow">BO3 LEAGUE</span>
-                        </h1>
-                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                            LIVE
-                        </span>
+                        <h1 class="font-esport font-bold text-base sm:text-lg text-white truncate">eFOOTBALL <span class="text-ef-yellow">BO3 LEAGUE</span></h1>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">LIVE</span>
                     </div>
                     <p class="text-[11px] text-ef-cyan truncate">ลีกหลักห้องเดียว • ชนะ 2 ใน 3 เกม</p>
                 </div>
             </div>
-
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="syncFromCloud(true)" class="px-2.5 py-1.5 rounded-xl bg-ef-card hover:bg-ef-cardHover border border-ef-cyan/40 text-ef-cyan text-[11px] font-bold">
-                    ซิงก์
-                </button>
-                <div id="header-account-area" class="flex items-center gap-1.5">
-                    <!-- Rendered by JS -->
-                </div>
+                <button type="button" id="btn-header-sync" class="px-2.5 py-1.5 rounded-xl bg-ef-card hover:bg-ef-cardHover border border-ef-cyan/40 text-ef-cyan text-[11px] font-bold">ซิงก์</button>
+                <div id="header-account-area" class="flex items-center gap-1.5"></div>
             </div>
         </div>
     </header>
 
-    <!-- Toast Message Box -->
-    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden">
-        <div id="toast-text" class="bg-ef-card border border-ef-cyan text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg whitespace-nowrap"></div>
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw]">
+        <div id="toast-text" class="bg-ef-card border border-ef-cyan text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
     </div>
 
-    <!-- Main Content -->
     <main class="flex-1 w-full max-w-2xl mx-auto px-3.5 pt-4 space-y-4">
 
-        <!-- TAB 1: HORIZONTAL RANKING BARS -->
         <section id="panel-standings" class="tab-panel active space-y-3">
             <div id="account-banner"></div>
 
             <div class="bg-ef-card border border-ef-border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-sm font-bold text-white">ตารางอันดับแนวนอน (BO3)</h2>
+                    <h2 class="text-sm font-bold text-white">ตารางอันดับ (BO3)</h2>
                     <p id="mode-caption" class="text-[11px] text-slate-400">เรียงตามแต้มลีก (PTS) → ผลต่างเกม → ประตูได้เสีย</p>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" id="btn-mode-pts" onclick="changeMode('pts')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-yellow text-ef-bg">
-                        แต้มลีก
-                    </button>
-                    <button type="button" id="btn-mode-elo" onclick="changeMode('elo')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-bg text-slate-400 border border-ef-border">
-                        Elo
-                    </button>
-                    <button type="button" onclick="copyShareText()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-cyan/15 text-ef-cyan border border-ef-cyan/40">
-                        แชร์
-                    </button>
+                    <button type="button" id="btn-mode-pts" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-yellow text-ef-bg">แต้มลีก</button>
+                    <button type="button" id="btn-mode-elo" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-bg text-slate-400 border border-ef-border">Elo</button>
+                    <button type="button" id="btn-share-table" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-cyan/15 text-ef-cyan border border-ef-cyan/40">แชร์</button>
                 </div>
             </div>
 
@@ -121,9 +90,7 @@
                 </div>
             </div>
 
-            <div id="ranking-bars-container" class="space-y-2">
-                <!-- Rendered by JS -->
-            </div>
+            <div id="ranking-bars-container" class="space-y-2"></div>
 
             <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1">
                 <div class="flex items-center gap-3">
@@ -135,255 +102,969 @@
             </div>
         </section>
 
-        <!-- TAB 2: RECORD BO3 MATCH -->
         <section id="panel-record" class="tab-panel space-y-3">
             <div class="bg-ef-card border border-ef-border rounded-2xl p-4 space-y-4">
-                <div class="flex items-center justify-between border-b border-ef-border pb-3">
+                <div class="flex items-center justify-between border-b border-ef-border pb-3 gap-2">
                     <h2 class="text-base font-bold text-white">ส่งผลแข่ง (Best of 3)</h2>
-                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-ef-cyan/15 text-ef-cyan border border-ef-cyan/30 font-semibold">
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-ef-cyan/15 text-ef-cyan border border-ef-cyan/30 font-semibold truncate">
                         ผู้ส่ง: <span id="current-submitter-label">-</span>
                     </span>
                 </div>
 
                 <div class="grid grid-cols-11 gap-2 items-center">
                     <div class="col-span-5">
-                        <label class="block text-[11px] text-ef-yellow mb-1 text-center">ผู้เล่น 1</label>
-                        <select id="select-p1" onchange="refreshMatchPreview()" class="w-full bg-ef-bg border border-ef-border rounded-xl px-2.5 py-2.5 text-sm text-white outline-none"></select>
+                        <label class="block text-[11px] text-ef-yellow mb-1 text-center">ผู้เล่น 1 (คุณ)</label>
+                        <select id="select-p1" class="w-full bg-ef-bg border border-ef-border rounded-xl px-2.5 py-2.5 text-sm text-white outline-none"></select>
                     </div>
                     <div class="col-span-1 text-center font-esport font-bold text-sm text-ef-cyan pt-4">VS</div>
                     <div class="col-span-5">
-                        <label class="block text-[11px] text-ef-cyan mb-1 text-center">ผู้เล่น 2</label>
-                        <select id="select-p2" onchange="refreshMatchPreview()" class="w-full bg-ef-bg border border-ef-border rounded-xl px-2.5 py-2.5 text-sm text-white outline-none"></select>
+                        <label class="block text-[11px] text-ef-cyan mb-1 text-center">ผู้เล่น 2 (คู่แข่ง)</label>
+                        <select id="select-p2" class="w-full bg-ef-bg border border-ef-border rounded-xl px-2.5 py-2.5 text-sm text-white outline-none"></select>
                     </div>
                 </div>
 
-                <!-- Series Score Preview -->
                 <div class="bg-ef-bg border border-ef-border rounded-2xl p-3 flex items-center justify-between">
-                    <div class="text-center flex-1">
+                    <div class="text-center flex-1 min-w-0">
                         <div id="prev-p1-name" class="text-xs text-slate-400 truncate">ผู้เล่น 1</div>
                         <div id="prev-p1-wins" class="font-esport font-bold text-3xl text-ef-yellow">0</div>
                     </div>
                     <div class="text-center px-2">
-                        <span id="prev-series-status" class="text-[11px] px-2.5 py-1 rounded-full bg-ef-card border border-ef-border text-slate-300 font-semibold">
-                            กรอกผล 2 เกม
-                        </span>
+                        <span id="prev-series-status" class="text-[11px] px-2.5 py-1 rounded-full bg-ef-card border border-ef-border text-slate-300 font-semibold">กรอกผล 2 เกม</span>
                     </div>
-                    <div class="text-center flex-1">
+                    <div class="text-center flex-1 min-w-0">
                         <div id="prev-p2-name" class="text-xs text-slate-400 truncate">ผู้เล่น 2</div>
                         <div id="prev-p2-wins" class="font-esport font-bold text-3xl text-ef-cyan">0</div>
                     </div>
                 </div>
 
-                <!-- 3 Games -->
-                <div id="games-list" class="space-y-2.5">
-                    <!-- Game 1, 2, 3 generated cleanly -->
-                </div>
+                <div id="games-list" class="space-y-2.5"></div>
 
                 <div>
                     <label class="block text-xs text-slate-400 mb-1">โน้ตเพิ่มเติม (ไม่บังคับ)</label>
-                    <input id="match-note-input" type="text" placeholder="เช่น ปิดซีรีส์ 2-0 หรือ เกม 3 ยิงจุดโทษ..." class="w-full bg-ef-bg border border-ef-border rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                    <input id="match-note-input" type="text" maxlength="120" placeholder="เช่น ปิดซีรีส์ 2-0 หรือ เกม 3 ยิงจุดโทษ..." class="w-full bg-ef-bg border border-ef-border rounded-xl px-3 py-2.5 text-sm text-white outline-none">
                 </div>
 
-                <button type="button" id="btn-save-series" onclick="submitBO3Series()" class="w-full py-3.5 rounded-xl bg-ef-yellow hover:bg-yellow-300 text-ef-bg font-bold text-base transition">
-                    บันทึกผลการแข่งขัน BO3
-                </button>
+                <button type="button" id="btn-save-series" class="w-full py-3.5 rounded-xl bg-ef-yellow hover:bg-yellow-300 text-ef-bg font-bold text-base transition">บันทึกผลการแข่งขัน BO3</button>
             </div>
         </section>
 
-        <!-- TAB 3: HISTORY -->
         <section id="panel-history" class="tab-panel space-y-3">
             <h2 class="text-base font-bold text-white px-1">ประวัติการแข่งขัน BO3</h2>
             <div id="history-list" class="space-y-2.5"></div>
         </section>
 
-        <!-- TAB 4: ONE-TIME ACCOUNT & PLAYERS -->
         <section id="panel-account" class="tab-panel space-y-4">
-            <!-- One-time Registration Box -->
             <div class="bg-ef-card border border-ef-yellow/40 rounded-2xl p-4 space-y-3">
                 <div>
                     <h2 class="text-base font-bold text-white">ลงทะเบียนชื่อบัญชี (ครั้งเดียว)</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">กรอกชื่อแค่ครั้งเดียว เช่น "ทอง" ระบบจะล็อกบัญชีนี้ไว้ในเครื่องนี้ตลอด ไม่สามารถสลับไปใช้ชื่ออื่นได้</p>
+                    <p class="text-xs text-slate-400 mt-0.5">กรอกชื่อแค่ครั้งเดียว ระบบจะล็อกบัญชีนี้ไว้ในเครื่องนี้ ไม่สามารถสลับไปใช้ชื่ออื่นได้</p>
                 </div>
-
-                <div id="locked-account-notice" class="hidden bg-ef-bg border border-ef-cyan/40 rounded-xl p-3 text-xs text-slate-300">
-                    <!-- Rendered by JS when account is locked -->
-                </div>
-
+                <div id="locked-account-notice" class="hidden bg-ef-bg border border-ef-cyan/40 rounded-xl p-3 text-xs text-slate-300"></div>
                 <div id="register-form-row" class="flex gap-2">
-                    <input id="reg-name-input" type="text" maxlength="25" placeholder="พิมพ์ชื่อของคุณ เช่น ทอง" class="flex-1 bg-ef-bg border border-ef-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
-                    <button type="button" onclick="registerOneTimeAccount()" class="px-4 py-2.5 rounded-xl bg-ef-yellow hover:bg-yellow-300 text-ef-bg font-bold text-sm shrink-0">
-                        ลงทะเบียน
-                    </button>
+                    <input id="reg-name-input" type="text" maxlength="25" placeholder="พิมพ์ชื่อของคุณ" class="flex-1 min-w-0 bg-ef-bg border border-ef-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    <button type="button" id="btn-register-account" class="px-4 py-2.5 rounded-xl bg-ef-yellow hover:bg-yellow-300 text-ef-bg font-bold text-sm shrink-0">ลงทะเบียน</button>
                 </div>
             </div>
 
-            <!-- Roster List -->
             <div class="bg-ef-card border border-ef-border rounded-2xl p-4 space-y-2">
                 <h3 class="text-sm font-bold text-white">ผู้เล่นทั้งหมดในลีก</h3>
                 <div id="roster-list" class="divide-y divide-ef-border"></div>
             </div>
 
-            <!-- Cloud League Sync Settings -->
             <div class="bg-ef-card border border-ef-cyan/30 rounded-2xl p-4 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-sm font-bold text-white">ซิงก์ฐานข้อมูลลีกข้ามเครื่อง (รหัสห้องลีก)</h3>
+                    <h3 class="text-sm font-bold text-white">ซิงก์ข้ามเครื่อง (รหัสห้องลีก)</h3>
                     <span id="cloud-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">พร้อมใช้งาน</span>
                 </div>
-                <p class="text-[11px] text-slate-400">
-                    ใส่ URL ฐานข้อมูล Firebase Realtime Database (เช่น <span class="text-ef-cyan">https://xxx-default-rtdb.firebaseio.com</span>) และตั้งรหัสห้องให้ตรงกัน ทุกเครื่องจะเห็นรายชื่อผู้เล่นที่ลงทะเบียนและผลแข่ง BO3 ร่วมกันจริง
-                </p>
+                <p class="text-[11px] text-slate-400">ทุกเครื่องที่ใช้ URL และรหัสห้องเดียวกันจะเห็นผู้เล่นและผลแข่งร่วมกัน</p>
                 <div class="space-y-2">
                     <div>
-                        <label class="block text-[10px] text-slate-400 mb-1">URL ฐานข้อมูล Firebase Realtime Database</label>
+                        <label class="block text-[10px] text-slate-400 mb-1">URL Firebase Realtime Database</label>
                         <input id="cloud-db-url-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full bg-ef-bg border border-ef-border rounded-xl px-3 py-2 text-xs text-white outline-none">
                     </div>
                     <div class="flex items-end gap-2">
-                        <div class="flex-1">
+                        <div class="flex-1 min-w-0">
                             <label class="block text-[10px] text-slate-400 mb-1">รหัสห้องลีก</label>
                             <input id="cloud-room-input" type="text" maxlength="32" placeholder="เช่น ef_bo3_7492" class="w-full bg-ef-bg border border-ef-border rounded-xl px-3 py-2 text-xs text-white outline-none">
                         </div>
-                        <button type="button" onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-ef-card hover:bg-ef-cardHover border border-ef-cyan/40 text-ef-cyan text-xs font-bold shrink-0">
-                            คัดลอกรหัส
-                        </button>
+                        <button type="button" id="btn-copy-room" class="px-3 py-2 rounded-xl bg-ef-card hover:bg-ef-cardHover border border-ef-cyan/40 text-ef-cyan text-xs font-bold shrink-0">คัดลอกรหัส</button>
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="saveCloudConfig()" class="px-3.5 py-2 rounded-xl bg-ef-cyan text-ef-bg text-xs font-bold">
-                        บันทึก & ซิงก์ทันที
-                    </button>
-                    <button type="button" onclick="syncFromCloud(true)" class="px-3.5 py-2 rounded-xl bg-ef-bg border border-ef-border text-xs text-slate-200 font-semibold">
-                        ดึงข้อมูลล่าสุด
-                    </button>
+                    <button type="button" id="btn-save-cloud" class="px-3.5 py-2 rounded-xl bg-ef-cyan text-ef-bg text-xs font-bold">บันทึก & ซิงก์ทันที</button>
+                    <button type="button" id="btn-pull-cloud" class="px-3.5 py-2 rounded-xl bg-ef-bg border border-ef-border text-xs text-slate-200 font-semibold">ดึงข้อมูลล่าสุด</button>
                 </div>
             </div>
 
             <div class="flex justify-end">
-                <button type="button" onclick="resetDemoLeague()" class="px-3.5 py-2 rounded-xl bg-ef-card hover:bg-ef-cardHover border border-ef-border text-xs text-slate-300">
-                    รีเซ็ตข้อมูลลีก
-                </button>
+                <button type="button" id="btn-reset-league" class="px-3.5 py-2 rounded-xl bg-ef-card hover:bg-ef-cardHover border border-rose-500/40 text-xs text-rose-300">รีเซ็ตข้อมูลลีก (ลบทุกเครื่อง)</button>
             </div>
         </section>
-
     </main>
 
-    <!-- Bottom Navigation Bar -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0A1022]/95 backdrop-blur border-t border-ef-border px-2 py-1.5">
         <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1">
-            <button type="button" data-nav="standings" onclick="switchTab('standings')" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-ef-yellow font-semibold text-xs">
-                <span>🏆</span>
-                <span class="text-[11px] mt-0.5">อันดับ</span>
-            </button>
-            <button type="button" data-nav="record" onclick="switchTab('record')" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs">
-                <span>➕</span>
-                <span class="text-[11px] mt-0.5">ส่งผลแข่ง</span>
-            </button>
-            <button type="button" data-nav="history" onclick="switchTab('history')" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs">
-                <span>📜</span>
-                <span class="text-[11px] mt-0.5">ประวัติ</span>
-            </button>
-            <button type="button" data-nav="account" onclick="switchTab('account')" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs">
-                <span>👤</span>
-                <span class="text-[11px] mt-0.5">บัญชี</span>
-            </button>
+            <button type="button" data-nav="standings" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-ef-yellow font-semibold text-xs"><span>🏆</span><span class="text-[11px] mt-0.5">อันดับ</span></button>
+            <button type="button" data-nav="record" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs"><span>➕</span><span class="text-[11px] mt-0.5">ส่งผลแข่ง</span></button>
+            <button type="button" data-nav="history" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs"><span>📜</span><span class="text-[11px] mt-0.5">ประวัติ</span></button>
+            <button type="button" data-nav="account" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs"><span>👤</span><span class="text-[11px] mt-0.5">บัญชี</span></button>
         </div>
     </nav>
 
     <script>
-        // ==========================================
-        // STATE & PERMANENT ONE-TIME ACCOUNT
-        // ==========================================
-        const STORAGE_KEY = 'efootball_bo3_league_clean_v1';
-        const SESSION_ACC_KEY = 'efootball_bo3_my_acc_clean_id';
-        const CLOUD_CFG_KEY = 'efootball_bo3_cloud_cfg_v1';
-        const DEFAULT_DB_URL = 'https://efootball-league-bdd70-default-rtdb.asia-southeast1.firebasedatabase.app';
-        const DEFAULT_ROOM_CODE = 'ef_bo3_7492';
-        const PUBLIC_ROOM_ENDPOINT = 'https://api.npoint.io/bins/';
+    (function () {
+        'use strict';
 
-        let rankingMode = 'pts'; // 'pts' or 'elo'
-        let currentAccountId = null;
-        let cloudConfig = { dbUrl: '', roomCode: DEFAULT_ROOM_CODE };
-        let isSyncing = false;
-        let leagueData = {
-            accounts: [],
-            players: [],
-            matches: []
-        };
+        // ==========================================
+        // CONSTANTS & STATE
+        // ==========================================
+        var STORAGE_KEY = 'efootball_bo3_league_clean_v1';
+        var SESSION_ACC_KEY = 'efootball_bo3_my_acc_clean_id';
+        var CLOUD_CFG_KEY = 'efootball_bo3_cloud_cfg_v1';
+        var DEFAULT_DB_URL = 'https://efootball-league-bdd70-default-rtdb.asia-southeast1.firebasedatabase.app';
+        var DEFAULT_ROOM_CODE = 'ef_bo3_7492';
+        var AUTO_SYNC_MS = 20000;
 
-        let gameDrafts = [
-            { h: 0, a: 0, pk: null },
-            { h: 0, a: 0, pk: null },
-            { h: 0, a: 0, pk: null }
-        ];
+        var rankingMode = 'pts';
+        var currentAccountId = null;
+        var cloudConfig = { dbUrl: DEFAULT_DB_URL, roomCode: DEFAULT_ROOM_CODE };
+        var leagueData = defaultData();
+        var gameDrafts = freshDrafts();
+        var syncChain = Promise.resolve();
+        var toastTimer = null;
 
         function defaultData() {
-            return {
-                accounts: [],
-                players: [],
-                matches: []
-            };
+            return { accounts: [], players: [], matches: [], deleted: [], resetAt: 0 };
+        }
+        function freshDrafts() {
+            return [{ h: 0, a: 0, pk: null }, { h: 0, a: 0, pk: null }, { h: 0, a: 0, pk: null }];
+        }
+        function $(id) { return document.getElementById(id); }
+        function esc(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function showToast(msg) {
+            var box = $('toast-box'), txt = $('toast-text');
+            if (!box || !txt) return;
+            txt.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { box.classList.add('hidden'); }, 2600);
         }
 
+        // ==========================================
+        // DATA NORMALIZATION & MERGE
+        // ==========================================
         function toArraySafe(val) {
             if (!val) return [];
             if (Array.isArray(val)) return val.filter(Boolean);
             if (typeof val === 'object') {
-                return Object.keys(val)
-                    .sort((a, b) => {
-                        const na = Number(a);
-                        const nb = Number(b);
-                        if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
-                        return String(a).localeCompare(String(b));
-                    })
-                    .map(k => val[k])
-                    .filter(Boolean);
+                return Object.keys(val).sort(function (a, b) {
+                    var na = Number(a), nb = Number(b);
+                    if (!isNaN(na) && !isNaN(nb)) return na - nb;
+                    return String(a).localeCompare(String(b));
+                }).map(function (k) { return val[k]; }).filter(Boolean);
             }
             return [];
         }
 
-        function extractLeaguePayload(raw) {
+        function normalizePayload(raw) {
             if (!raw || typeof raw !== 'object') return null;
-            const container = (raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data))
-                ? raw.data
-                : raw;
+            var c = (raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data)) ? raw.data : raw;
+            var known = ['players', 'matches', 'accounts', 'resetAt'].some(function (k) {
+                return Object.prototype.hasOwnProperty.call(c, k);
+            });
+            if (!known) return null;
 
-            const hasKnownKeys =
-                Object.prototype.hasOwnProperty.call(container, 'players') ||
-                Object.prototype.hasOwnProperty.call(container, 'matches') ||
-                Object.prototype.hasOwnProperty.call(container, 'accounts');
+            var accounts = toArraySafe(c.accounts)
+                .filter(function (a) { return typeof a === 'object' && a.id && a.name; })
+                .map(function (a) {
+                    return { id: String(a.id), name: String(a.name).trim(), playerId: a.playerId ? String(a.playerId) : '', ts: Number(a.ts) || 0 };
+                }).filter(function (a) { return a.name.length > 0; });
 
-            if (!hasKnownKeys) return null;
+            var players = toArraySafe(c.players)
+                .filter(function (p) { return typeof p === 'object' && p.id && p.name; })
+                .map(function (p) {
+                    return { id: String(p.id), name: String(p.name).trim(), accountId: p.accountId ? String(p.accountId) : '', ts: Number(p.ts) || 0 };
+                }).filter(function (p) { return p.name.length > 0; });
 
-            const rawAccounts = toArraySafe(container.accounts);
-            const rawPlayers = toArraySafe(container.players);
-            const rawMatches = toArraySafe(container.matches);
+            var matches = toArraySafe(c.matches)
+                .filter(function (m) { return typeof m === 'object' && m.id && m.homeId && m.awayId; })
+                .map(function (m) {
+                    return {
+                        id: String(m.id),
+                        homeId: String(m.homeId),
+                        awayId: String(m.awayId),
+                        games: toArraySafe(m.games).map(function (g) {
+                            return {
+                                h: Math.max(0, Number(g && g.h) || 0),
+                                a: Math.max(0, Number(g && g.a) || 0),
+                                pk: (g && (g.pk === 'p1' || g.pk === 'p2')) ? g.pk : null
+                            };
+                        }),
+                        note: typeof m.note === 'string' ? m.note : '',
+                        submittedBy: typeof m.submittedBy === 'string' ? m.submittedBy : 'ผู้เล่น',
+                        ts: Number(m.ts) || 0
+                    };
+                });
 
-            const accounts = rawAccounts
-                .filter(a => a && typeof a === 'object' && a.id && a.name)
-                .map(a => ({
-                    id: String(a.id),
-                    name: String(a.name).trim(),
-                    playerId: a.playerId ? String(a.playerId) : ''
-                }))
-                .filter(a => a.name.length > 0);
+            var deleted = toArraySafe(c.deleted).map(String);
+            return { accounts: accounts, players: players, matches: matches, deleted: deleted, resetAt: Number(c.resetAt) || 0 };
+        }
 
-            const players = rawPlayers
-                .filter(p => p && typeof p === 'object' && p.id && p.name)
-                .map(p => ({
-                    id: String(p.id),
-                    name: String(p.name).trim(),
-                    accountId: p.accountId ? String(p.accountId) : ''
-                }))
-                .filter(p => p.name.length > 0);
+        function mergeLeagueData(a, b) {
+            var resetAt = Math.max(a.resetAt || 0, b.resetAt || 0);
+            var deletedSet = {};
+            (a.deleted || []).concat(b.deleted || []).forEach(function (id) { deletedSet[id] = true; });
 
-            const matches = rawMatches
-                .filter(m => m && typeof m === 'object' && m.id && m.homeId && m.awayId)
-                .map(m => ({
-                    id: String(m.id),
-                    homeId: String(m.homeId),
-                    awayId: String(m.awayId),
-                    games: toArraySafe(m.games).map(g => ({
-                        h: Math.max(0, Number(g && g.h) || 0),
-                        a: Math.max(0, Number(g && g.a) || 0),
-                        pk: (g && (g.pk === 'p1' || g.pk === 'p2')) ? g.pk : null
-                    })),
-                    note: typeof m.not
+            function union(listA, listB, filterFn) {
+                var map = {};
+                (listA || []).concat(listB || []).forEach(function (x) {
+                    if (x && x.id && filterFn(x)) map[x.id] = x;
+                });
+                return Object.keys(map).map(function (k) { return map[k]; });
+            }
+            function afterReset(x) { return !resetAt || (x.ts || 0) >= resetAt; }
+
+            return {
+                accounts: union(a.accounts, b.accounts, afterReset),
+                players: union(a.players, b.players, afterReset),
+                matches: union(a.matches, b.matches, function (m) { return afterReset(m) && !deletedSet[m.id]; })
+                    .sort(function (x, y) { return (x.ts || 0) - (y.ts || 0); }),
+                deleted: Object.keys(deletedSet),
+                resetAt: resetAt
+                            };
+        }
+
+        // ==========================================
+        // LOCAL STORAGE
+        // ==========================================
+        function loadLeague() {
+            try {
+                var raw = localStorage.getItem(STORAGE_KEY);
+                leagueData = raw ? (normalizePayload(JSON.parse(raw)) || defaultData()) : defaultData();
+            } catch (e) { leagueData = defaultData(); }
+
+            try {
+                var savedAcc = localStorage.getItem(SESSION_ACC_KEY);
+                if (savedAcc && leagueData.accounts.some(function (a) { return a.id === savedAcc; })) {
+                    currentAccountId = savedAcc;
+                    return;
+                }
+                if (typeof window.name === 'string' && window.name.indexOf('EF_USER:') === 0) {
+                    var winAcc = window.name.slice(8);
+                    if (winAcc && leagueData.accounts.some(function (a) { return a.id === winAcc; })) {
+                        currentAccountId = winAcc;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveLocal() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(leagueData)); } catch (e) {}
+        }
+
+        function loadCloudConfig() {
+            var queryRoom = '';
+            try { queryRoom = (new URLSearchParams(window.location.search || '').get('room') || '').trim(); } catch (e) {}
+            try {
+                var raw = localStorage.getItem(CLOUD_CFG_KEY);
+                if (raw) {
+                    var p = JSON.parse(raw);
+                    cloudConfig = {
+                        dbUrl: (typeof p.dbUrl === 'string' && p.dbUrl.trim()) || DEFAULT_DB_URL,
+                        roomCode: queryRoom || (typeof p.roomCode === 'string' && p.roomCode.trim()) || DEFAULT_ROOM_CODE
+                    };
+                    if (queryRoom) localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+                    return;
+                }
+            } catch (e) {}
+            cloudConfig = { dbUrl: DEFAULT_DB_URL, roomCode: queryRoom || DEFAULT_ROOM_CODE };
+        }
+
+        // ==========================================
+        // CLOUD SYNC (Firebase REST) - merge before write
+        // ==========================================
+        function sanitizeRoomCode(r) {
+            var cleaned = String(r || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
+            return cleaned || DEFAULT_ROOM_CODE;
+        }
+        function normalizeFirebaseUrl(u) {
+            var t = String(u || '').trim();
+            if (!t) return '';
+            if (!/^https?:\/\//i.test(t)) t = 'https://' + t;
+            return t.replace(/\/+$/, '').replace(/\.json$/i, '');
+        }
+        function resolveSyncTarget() {
+            var room = sanitizeRoomCode(cloudConfig.roomCode);
+            var base = normalizeFirebaseUrl(cloudConfig.dbUrl || DEFAULT_DB_URL);
+            if (!base) return { room: room, endpoint: '' };
+            return { room: room, endpoint: base + '/efootball_rooms/' + encodeURIComponent(room) + '.json' };
+        }
+
+        function updateCloudBadge(text, isError) {
+            var badge = $('cloud-status-badge');
+            if (!badge) return;
+            if (text) {
+                badge.textContent = text;
+                badge.className = isError
+                    ? 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                    : 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                return;
+            }
+            var t = resolveSyncTarget();
+            if (t.endpoint) {
+                badge.textContent = 'ห้อง: ' + t.room;
+                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-ef-cyan/15 text-ef-cyan border border-ef-cyan/30';
+            } else {
+                badge.textContent = 'ยังไม่ได้ตั้งค่า URL';
+                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
+            }
+        }
+
+        // Pull remote, merge with local, write merged back. Serialized via promise chain.
+        function syncNow(opts) {
+            opts = opts || {};
+            syncChain = syncChain.then(function () { return doSync(opts); }).catch(function () {});
+            return syncChain;
+        }
+
+        async function doSync(opts) {
+            var target = resolveSyncTarget();
+            if (!target.endpoint) {
+                if (opts.toast) showToast('ยังไม่ได้ใส่ URL ฐานข้อมูล (แท็บ "บัญชี")');
+                return false;
+            }
+            try {
+                var res = await fetch(target.endpoint, { method: 'GET' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                var json = await res.json();
+                var remote = json ? normalizePayload(json) : null;
+
+                if (json && !remote) {
+                    updateCloudBadge('รูปแบบข้อมูลไม่ตรง', true);
+                    if (opts.toast) showToast('รูปแบบข้อมูลในห้องไม่ตรงกับโครงสร้างลีก');
+                    return false;
+                }
+
+                var merged = remote ? mergeLeagueData(leagueData, remote) : leagueData;
+                var changed = JSON.stringify(merged) !== JSON.stringify(leagueData);
+                leagueData = merged;
+                saveLocal();
+
+                var remoteSame = remote && JSON.stringify(mergeLeagueData(remote, remote)) === JSON.stringify(merged);
+                if (!remoteSame) {
+                    var put = await fetch(target.endpoint, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(leagueData)
+                    });
+                    if (!put.ok) throw new Error('เขียนข้อมูลไม่ได้ HTTP ' + put.status);
+                }
+
+                if (changed) renderAll();
+                updateCloudBadge();
+                if (opts.toast) showToast('ซิงก์ห้อง "' + target.room + '" สำเร็จ');
+                return true;
+            } catch (err) {
+                updateCloudBadge('เชื่อมต่อไม่สำเร็จ', true);
+                if (opts.toast) {
+                    showToast('ซิงก์ไม่สำเร็จ: ' + ((err && err.message) || 'ตรวจสอบ URL และกฎ Read/Write'));
+                }
+                return false;
+            }
+        }
+
+        function saveLeague() {
+            saveLocal();
+            syncNow({});
+        }
+
+        async function saveCloudConfig() {
+            var urlInput = $('cloud-db-url-input'), roomInput = $('cloud-room-input');
+            var nextUrl = normalizeFirebaseUrl(urlInput ? urlInput.value : cloudConfig.dbUrl);
+            var nextRoom = sanitizeRoomCode(roomInput ? roomInput.value : cloudConfig.roomCode);
+            if (!nextUrl) {
+                updateCloudBadge('กรุณาใส่ URL', true);
+                showToast('กรุณาใส่ URL ของ Firebase Realtime Database ก่อน');
+                return;
+            }
+            cloudConfig = { dbUrl: nextUrl, roomCode: nextRoom };
+            if (urlInput) urlInput.value = nextUrl;
+            if (roomInput) roomInput.value = nextRoom;
+            try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig)); } catch (e) {}
+            updateCloudBadge('กำลังซิงก์ห้อง: ' + nextRoom);
+            await syncNow({ toast: true });
+        }
+
+        function copyTextSafe(text, okMsg) {
+            function fallback() {
+                try {
+                    var ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    var ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast(ok ? okMsg : 'คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกเอง');
+                } catch (e) { showToast('คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกเอง'); }
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () { showToast(okMsg); }, fallback);
+            } else { fallback(); }
+        }
+
+        function copyRoomCode() {
+            var input = $('cloud-room-input');
+            var room = sanitizeRoomCode(input ? input.value : cloudConfig.roomCode);
+            if (input) input.value = room;
+            copyTextSafe(room, 'คัดลอกรหัสห้อง "' + room + '" แล้ว!');
+        }
+
+        // ==========================================
+        // ACCOUNT
+        // ==========================================
+        function rememberAccount(accId) {
+            currentAccountId = accId;
+            try { localStorage.setItem(SESSION_ACC_KEY, accId); } catch (e) {}
+            try { window.name = 'EF_USER:' + accId; } catch (e) {}
+        }
+        function getCurrentAccount() {
+            if (!currentAccountId) return null;
+            return leagueData.accounts.find(function (a) { return a.id === currentAccountId; }) || null;
+        }
+
+        async function registerOneTimeAccount() {
+            if (getCurrentAccount()) {
+                showToast('เครื่องนี้ลงทะเบียนไว้แล้ว ไม่สามารถเปลี่ยนชื่อได้');
+                renderAccountTab();
+                return;
+            }
+            var input = $('reg-name-input');
+            var name = input.value.trim();
+            if (!name) { showToast('กรุณากรอกชื่อก่อน'); return; }
+
+            // Pull latest first so duplicate names across devices are caught
+            await syncNow({});
+
+            var lower = name.toLowerCase();
+            var dupAcc = leagueData.accounts.find(function (a) { return a.name.toLowerCase() === lower; });
+            if (dupAcc) {
+                showToast('ชื่อ "' + dupAcc.name + '" ถูกใช้ในลีกแล้ว กรุณาใช้ชื่ออื่น');
+                return;
+            }
+
+            var now = Date.now();
+            var rnd = Math.random().toString(36).slice(2, 6);
+            var accId = 'acc_' + now + '_' + rnd;
+            var existingPlayer = leagueData.players.find(function (p) { return p.name.toLowerCase() === lower; });
+            var playerId;
+            if (existingPlayer) {
+                playerId = existingPlayer.id;
+                existingPlayer.accountId = accId;
+            } else {
+                playerId = 'p_' + now + '_' + rnd;
+                leagueData.players.push({ id: playerId, name: name, accountId: accId, ts: now });
+            }
+            leagueData.accounts.push({ id: accId, name: name, playerId: playerId, ts: now });
+            rememberAccount(accId);
+            input.value = '';
+            saveLeague();
+            renderAll();
+            showToast('ลงทะเบียนบัญชี "' + name + '" สำเร็จ!');
+        }
+
+        // ==========================================
+        // BO3 LOGIC
+        // ==========================================
+        function evalBO3(games) {
+            var w1 = 0, w2 = 0, g1 = 0, g2 = 0, played = [];
+            for (var i = 0; i < games.length; i++) {
+                if (w1 === 2 || w2 === 2) break;
+                var it = games[i];
+                var h = Number(it.h) || 0, a = Number(it.a) || 0;
+                g1 += h; g2 += a;
+                var winner = null;
+                if (h > a) winner = 'p1';
+                else if (a > h) winner = 'p2';
+                else if (it.pk === 'p1' || it.pk === 'p2') winner = it.pk;
+                if (winner === 'p1') w1++; else if (winner === 'p2') w2++;
+                played.push({ h: h, a: a, pk: it.pk, winner: winner });
+            }
+            return { w1: w1, w2: w2, g1: g1, g2: g2, seriesWinner: w1 === 2 ? 'p1' : (w2 === 2 ? 'p2' : null), played: played };
+        }
+
+        function computeTable(matches) {
+            var map = {};
+            leagueData.players.forEach(function (p) {
+                map[p.id] = { id: p.id, name: p.name, mp: 0, w: 0, l: 0, gw: 0, gl: 0, gf: 0, ga: 0, pts: 0, elo: 1000 };
+            });
+
+            matches.forEach(function (m) {
+                var p1 = map[m.homeId], p2 = map[m.awayId];
+                if (!p1 || !p2) return;
+                var r = evalBO3(m.games || []);
+                if (!r.seriesWinner) return;
+
+                p1.mp++; p2.mp++;
+                p1.gw += r.w1; p1.gl += r.w2;
+                p2.gw += r.w2; p2.gl += r.w1;
+                p1.gf += r.g1; p1.ga += r.g2;
+                p2.gf += r.g2; p2.ga += r.g1;
+
+                var sweep = (r.w1 === 2 && r.w2 === 0) || (r.w2 === 2 && r.w1 === 0);
+                var exp1 = 1 / (1 + Math.pow(10, (p2.elo - p1.elo) / 400));
+                var act1 = r.seriesWinner === 'p1' ? 1 : 0;
+                var diff = Math.round(32 * (sweep ? 1.2 : 1.0) * (act1 - exp1));
+                p1.elo += diff; p2.elo -= diff;
+
+                if (r.seriesWinner === 'p1') {
+                    p1.w++; p2.l++;
+                    p1.pts += sweep ? 3 : 2; p2.pts += sweep ? 0 : 1;
+                } else {
+                    p2.w++; p1.l++;
+                    p2.pts += sweep ? 3 : 2; p1.pts += sweep ? 0 : 1;
+                }
+            });
+
+            var arr = Object.keys(map).map(function (k) {
+                var it = map[k];
+                it.gdif = it.gw - it.gl;
+                it.gd = it.gf - it.ga;
+                return it;
+            });
+
+            arr.sort(function (a, b) {
+                if (rankingMode === 'elo') {
+                    if (b.elo !== a.elo) return b.elo - a.elo;
+                    return b.pts - a.pts;
+                }
+                if (b.pts !== a.pts) return b.pts - a.pts;
+                if (b.gdif !== a.gdif) return b.gdif - a.gdif;
+                if (b.gd !== a.gd) return b.gd - a.gd;
+                return a.name.localeCompare(b.name);
+            });
+            return arr;
+        }
+
+        function getStandingsWithArrows() {
+            var ordered = leagueData.matches.slice().sort(function (a, b) { return a.ts - b.ts; });
+            var current = computeTable(ordered);
+            var prevMap = {};
+            if (ordered.length > 0) {
+                computeTable(ordered.slice(0, -1)).forEach(function (p, i) { prevMap[p.id] = i + 1; });
+            }
+            return current.map(function (p, i) {
+                var rank = i + 1, old = prevMap[p.id];
+                var out = {}; for (var k in p) out[k] = p[k];
+                out.rank = rank;
+                out.delta = old !== undefined ? (old - rank) : 0;
+                return out;
+            });
+        }
+
+        // ==========================================
+        // RENDERING
+        // ==========================================
+        function renderAll() {
+            var acc = getCurrentAccount();
+            $('header-account-area').innerHTML = acc
+                ? '<button type="button" data-action="open-account" class="px-3 py-1.5 rounded-xl bg-ef-yellow text-ef-bg text-xs font-bold truncate max-w-[130px]">👤 ' + esc(acc.name) + '</button>'
+                : '<button type="button" data-action="open-account" class="px-3 py-1.5 rounded-xl bg-ef-yellow text-ef-bg text-xs font-bold">ลงทะเบียน</button>';
+
+            $('account-banner').innerHTML = acc
+                ? '<div class="bg-ef-card border border-ef-cyan/30 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">' +
+                  '<div class="text-xs text-slate-300 truncate">บัญชีของคุณ: <strong class="text-ef-yellow">' + esc(acc.name) + '</strong></div>' +
+                  '<button type="button" data-action="open-record" class="px-3 py-1.5 rounded-xl bg-ef-yellow text-ef-bg text-xs font-bold shrink-0">+ ส่งผลแข่ง</button></div>'
+                : '<div class="bg-ef-card border border-ef-yellow/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">' +
+                  '<div class="text-xs text-slate-300 truncate">ลงทะเบียนชื่อครั้งเดียวเพื่อส่งผลแข่ง</div>' +
+                  '<button type="button" data-action="open-account" class="px-3 py-1.5 rounded-xl bg-ef-yellow text-ef-bg text-xs font-bold shrink-0">ลงทะเบียน</button></div>';
+
+            $('current-submitter-label').textContent = acc ? acc.name : 'กรุณาลงทะเบียนก่อน';
+
+            renderStandings();
+            renderSelects();
+            buildGameInputs();
+            refreshMatchPreview();
+            renderHistory();
+            renderAccountTab();
+        }
+
+        function renderStandings() {
+            var list = getStandingsWithArrows();
+            var container = $('ranking-bars-container');
+            var acc = getCurrentAccount();
+            $('series-count-label').textContent = leagueData.matches.length + ' ซีรีส์';
+            $('col-score-label').textContent = rankingMode === 'elo' ? 'ELO' : 'PTS';
+
+            if (!list.length) {
+                container.innerHTML = '<div class="bg-ef-card border border-ef-border rounded-2xl p-6 text-center text-xs text-slate-400">ยังไม่มีผู้เล่นในตาราง ไปที่แท็บ "บัญชี" เพื่อลงทะเบียน หรือกด "ซิงก์" เพื่อดึงข้อมูล</div>';
+                return;
+            }
+
+            container.innerHTML = list.map(function (p) {
+                var isMe = acc && acc.playerId === p.id;
+                var rankBadge = p.rank === 1 ? 'bg-ef-yellow text-ef-bg font-black'
+                    : p.rank === 2 ? 'bg-slate-200 text-ef-bg font-black'
+                    : p.rank === 3 ? 'bg-amber-600 text-white font-black'
+                    : 'bg-ef-bg text-slate-300 border border-ef-border';
+                var scoreVal = rankingMode === 'elo' ? p.elo : p.pts;
+                var scoreColor = rankingMode === 'elo' ? 'text-ef-cyan' : 'text-ef-yellow';
+
+                var arrowBox = '<div class="w-11 h-9 rounded-xl bg-ef-bg border border-ef-border flex items-center justify-center text-slate-500 text-xs font-bold shrink-0">▬</div>';
+                if (p.delta > 0) {
+                    arrowBox = '<div class="w-11 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex flex-col items-center justify-center text-emerald-400 shrink-0"><span class="text-[11px] leading-none font-bold">▲</span><span class="font-esport text-[10px] font-bold">+' + p.delta + '</span></div>';
+                } else if (p.delta < 0) {
+                    arrowBox = '<div class="w-11 h-9 rounded-xl bg-rose-500/15 border border-rose-500/40 flex flex-col items-center justify-center text-rose-400 shrink-0"><span class="text-[11px] leading-none font-bold">▼</span><span class="font-esport text-[10px] font-bold">' + p.delta + '</span></div>';
+                }
+
+                return '<div class="w-full bg-ef-card ' + (isMe ? 'border-ef-cyan' : 'border-ef-border') + ' border rounded-2xl p-2.5 flex items-center justify-between gap-2">' +
+                    '<div class="flex items-center gap-2.5 min-w-0 flex-1">' +
+                        '<div class="w-8 h-9 rounded-xl ' + rankBadge + ' font-esport text-sm flex items-center justify-center shrink-0">' + p.rank + '</div>' +
+                        '<div class="min-w-0">' +
+                            '<div class="flex items-center gap-1.5">' +
+                                '<span class="font-bold text-sm text-white truncate">' + esc(p.name) + '</span>' +
+                                (p.rank === 1 && p.mp > 0 ? '<span>👑</span>' : '') +
+                                (isMe ? '<span class="px-1.5 py-0.5 rounded bg-ef-cyan/20 text-ef-cyan text-[9px] font-bold">คุณ</span>' : '') +
+                            '</div>' +
+                            '<div class="text-[11px] text-slate-400 truncate">' + p.mp + ' ซีรีส์ • <span class="text-emerald-400">' + p.w + 'W</span>-<span class="text-rose-400">' + p.l + 'L</span> • เกม ' + p.gw + '-' + p.gl + ' • ประตู ' + p.gf + '-' + p.ga + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div clas
+                    '<div class="flex items-center gap-2 shrink-0">' +
+                        '<div class="text-right"><div class="font-esport font-bold text-lg leading-none ' + scoreColor + '">' + scoreVal + '</div>' +
+                        '<div class="text-[9px] text-slate-400 mt-0.5">' + (rankingMode === 'elo' ? 'ELO' : 'PTS') + '</div></div>' +
+                        arrowBox +
+                    '</div></div>';
+            }).join('');
+        }
+
+        function renderSelects() {
+            var s1 = $('select-p1'), s2 = $('select-p2');
+            var old2 = s2.value;
+            var acc = getCurrentAccount();
+
+            var opts = leagueData.players.map(function (p) {
+                return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>';
+            }).join('');
+            s1.innerHTML = opts;
+            s2.innerHTML = opts;
+
+            if (acc && leagueData.players.some(function (p) { return p.id === acc.playerId; })) {
+                s1.value = acc.playerId;
+                s1.disabled = true;
+                s1.classList.add('opacity-80', 'cursor-not-allowed');
+            } else {
+                s1.disabled = false;
+                s1.classList.remove('opacity-80', 'cursor-not-allowed');
+            }
+
+            if (old2 && old2 !== s1.value && leagueData.players.some(function (p) { return p.id === old2; })) {
+                s2.value = old2;
+            } else {
+                var other = leagueData.players.find(function (p) { return p.id !== s1.value; });
+                if (other) s2.value = other.id;
+            }
+        }
+
+        function buildGameInputs() {
+            $('games-list').innerHTML = [0, 1, 2].map(function (idx) {
+                var d = gameDrafts[idx], gNum = idx + 1, isTied = d.h === d.a;
+                return '<div id="g-box-' + idx + '" class="bg-ef-bg border border-ef-border rounded-xl p-3 space-y-2">' +
+                    '<div class="flex items-center justify-between">' +
+                        '<span class="text-xs font-bold text-white">เกมที่ ' + gNum + (gNum === 3 ? ' <span class="text-ef-yellow">(ตัดสิน)</span>' : '') + '</span>' +
+                        '<span id="g-win-label-' + idx + '" class="text-[11px] text-slate-400"></span>' +
+                    '</div>' +
+                    '<div class="flex items-center justify-center gap-3">' +
+                        '<button type="button" data-action="step-score" data-idx="' + idx + '" data-side="h" data-delta="-1" class="w-9 h-9 rounded-lg bg-ef-card border border-ef-border font-bold text-white">-</button>' +
+                        '<span class="w-9 text-center font-esport font-bold text-xl text-ef-yellow">' + d.h + '</span>' +
+                        '<button type="button" data-action="step-score" data-idx="' + idx + '" data-side="h" data-delta="1" class="w-9 h-9 rounded-lg bg-ef-yellow/20 border border-ef-yellow/50 font-bold text-ef-yellow">+</button>' +
+                        '<span class="font-esport text-slate-500 font-bold">:</span>' +
+                        '<button type="button" data-action="step-score" data-idx="' + idx + '" data-side="a" data-delta="-1" class="w-9 h-9 rounded-lg bg-ef-card border border-ef-border font-bold text-white">-</button>' +
+                        '<span class="w-9 text-center font-esport font-bold text-xl text-ef-cyan">' + d.a + '</span>' +
+                        '<button type="button" data-action="step-score" data-idx="' + idx + '" data-side="a" data-delta="1" class="w-9 h-9 rounded-lg bg-ef-cyan/20 border border-ef-cyan/50 font-bold text-ef-cyan">+</button>' +
+                    '</div>' +
+                    '<div class="' + (isTied ? 'flex' : 'hidden') + ' items-center justify-between gap-2 pt-1.5 border-t border-ef-border/60">' +
+                        '<span class="text-[11px] text-amber-400">เสมอ! เลือกผู้ชนะจุดโทษ:</span>' +
+                        '<div class="flex gap-1.5">' +
+                            '<button type="button" data-action="pick-pk" data-idx="' + idx + '" data-who="p1" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ' + (d.pk === 'p1' ? 'bg-ef-yellow text-ef-bg' : 'bg-ef-card text-slate-300 border border-ef-border') + '">ฝั่ง 1 ชนะ PK</button>' +
+                            '<button type="button" data-action="pick-pk" data-idx="' + idx + '" data-who="p2" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ' + (d.pk === 'p2' ? 'bg-ef-cyan text-ef-bg' : 'bg-ef-card text-slate-300 border border-ef-border') + '">ฝั่ง 2 ชนะ PK</button>' +
+                        '</div>' +
+                    '</div></div>';
+            }).join('');
+        }
+
+        function stepScore(idx, side, delta) {
+            gameDrafts[idx][side] = Math.max(0, Math.min(99, (gameDrafts[idx][side] || 0) + delta));
+            if (gameDrafts[idx].h !== gameDrafts[idx].a) gameDrafts[idx].pk = null;
+            buildGameInputs();
+            refreshMatchPreview();
+        }
+        function pickPK(idx, who) {
+            gameDrafts[idx].pk = who;
+            buildGameInputs();
+            refreshMatchPreview();
+        }
+
+        function refreshMatchPreview() {
+            var p1Id = $('select-p1').value, p2Id = $('select-p2').value;
+            var p1 = leagueData.players.find(function (p) { return p.id === p1Id; });
+            var p2 = leagueData.players.find(function (p) { return p.id === p2Id; });
+            var n1 = p1 ? p1.name : 'ผู้เล่น 1', n2 = p2 ? p2.name : 'ผู้เล่น 2';
+            $('prev-p1-name').textContent = n1;
+            $('prev-p2-name').textContent = n2;
+
+            [0, 1, 2].forEach(function (idx) {
+                var d = gameDrafts[idx], lbl = $('g-win-label-' + idx);
+                if (!lbl) return;
+                if (d.h > d.a) lbl.innerHTML = '<span class="text-ef-yellow font-bold">' + esc(n1) + ' ชนะเกม</span>';
+                else if (d.a > d.h) lbl.innerHTML = '<span class="text-ef-cyan font-bold">' + esc(n2) + ' ชนะเกม</span>';
+                else if (d.pk === 'p1') lbl.innerHTML = '<span class="text-ef-yellow font-bold">' + esc(n1) + ' ชนะจุดโทษ</span>';
+                else if (d.pk === 'p2') lbl.innerHTML = '<span class="text-ef-cyan font-bold">' + esc(n2) + ' ชนะจุดโทษ</span>';
+                else lbl.innerHTML = '<span class="text-amber-400">สกอร์เท่ากัน</span>';
+            });
+
+            var afterTwo = evalBO3([gameDrafts[0], gameDrafts[1]]);
+            var decided = afterTwo.w1 === 2 || afterTwo.w2 === 2;
+            var box3 = $('g-box-2');
+            if (box3) {
+                box3.style.opacity = decided ? '0.4' : '1';
+                box3.style.pointerEvents = decided ? 'none' : 'auto';
+            }
+
+            var series = evalBO3(decided ? [gameDrafts[0], gameDrafts[1]] : gameDrafts);
+            $('prev-p1-wins').textContent = series.w1;
+            $('prev-p2-wins').textContent = series.w2;
+
+            var badge = $('prev-series-status'), btn = $('btn-save-series');
+            if (!p1Id || !p2Id || p1Id === p2Id) {
+                badge.textContent = 'เลือก 2 คน';
+                btn.disabled = true; btn.classList.add('opacity-50');
+            } else if (!series.seriesWinner) {
+                badge.textContent = 'ยังไม่ครบ 2 เกม (' + series.w1 + '-' + series.w2 + ')';
+                btn.disabled = true; btn.classList.add('opacity-50');
+            } else {
+                badge.textContent = (series.seriesWinner === 'p1' ? n1 : n2) + ' ชนะ ' + series.w1 + '-' + series.w2;
+                btn.disabled = false; btn.classList.remove('opacity-50');
+            }
+        }
+
+        function submitBO3Series() {
+            var acc = getCurrentAccount();
+            if (!acc) {
+                showToast('กรุณาลงทะเบียนชื่อที่แท็บ "บัญชี" ก่อน');
+                switchTab('account');
+                return;
+            }
+            var p1Id = $('select-p1').value, p2Id = $('select-p2').value;
+            if (!p1Id || !p2Id || p1Id === p2Id) { showToast('กรุณาเลือกผู้เล่น 2 คนที่ไม่ซ้ำกัน'); return; }
+
+            var afterTwo = evalBO3([gameDrafts[0], gameDrafts[1]]);
+            var toSave = (afterTwo.w1 === 2 || afterTwo.w2 === 2) ? [gameDrafts[0], gameDrafts[1]] : gameDrafts.slice();
+            var check = evalBO3(toSave);
+            if (!check.seriesWinner) { showToast('ระบุผู้ชนะให้ครบ (หากเสมอให้เลือก PK)'); return; }
+
+            leagueData.matches.push({
+                id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                homeId: p1Id,
+                awayId: p2Id,
+                games: JSON.parse(JSON.stringify(toSave)),
+                note: $('match-note-input').value.trim(),
+                submittedBy: acc.name,
+                ts: Date.now()
+            });
+            saveLeague();
+            gameDrafts = freshDrafts();
+            $('match-note-input').value = '';
+            renderAll();
+            switchTab('standings');
+            showToast('บันทึกผลซีรีส์ ' + check.w1 + '-' + check.w2 + ' สำเร็จ!');
+        }
+
+        function renderHistory() {
+            var container = $('history-list');
+            var list = leagueData.matches.slice().sort(function (a, b) { return b.ts - a.ts; });
+            if (!list.length) {
+                container.innerHTML = '<div class="bg-ef-card border border-ef-border rounded-2xl p-6 text-center text-xs text-slate-400">ยังไม่มีประวัติการแข่งขัน</div>';
+                return;
+            }
+            container.innerHTML = list.map(function (m) {
+                var p1 = leagueData.players.find(function (p) { return p.id === m.homeId; }) || { name: 'ผู้เล่น' };
+                var p2 = leagueData.players.find(function (p) { return p.id === m.awayId; }) || { name: 'ผู้เล่น' };
+                var r = evalBO3(m.games || []);
+                var sub = r.played.map(function (g, i) { return 'G' + (i + 1) + ': ' + g.h + '-' + g.a + (g.h === g.a ? ' (PK)' : ''); }).join(' • ');
+                return '<div class="bg-ef-card border border-ef-border rounded-2xl p-3.5 space-y-2">' +
+                    '<div class="flex items-center justify-between text-[11px] text-slate-400">' +
+                        '<span>ส่งโดย: <strong class="text-ef-cyan">' + esc(m.submittedBy || 'ผู้เล่น') + '</strong></span>' +
+                        '<button type="button" data-action="delete-match" data-id="' + esc(m.id) + '" class="text-rose-400 hover:underline">ลบ</button>' +
+                    '</div>' +
+                    '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="font-bold text-sm truncate flex-1 ' + (r.seriesWinner === 'p1' ? 'text-ef-yellow' : 'text-white') + '">' + esc(p1.name) + '</span>' +
+                        '<span class="px-3 py-1 rounded-xl bg-ef-bg border border-ef-border font-esport font-bold text-base text-white">' + r.w1 + ' - ' + r.w2 + '</span>' +
+                        '<span class="font-bold text-sm truncate flex-1 text-right ' + (r.seriesWinner === 'p2' ? 'text-ef-cyan' : 'text-white') + '">' + esc(p2.name) + '</span>' +
+                    '</div>' +
+                    '<div class="text-[11px] text-slate-400 text-center">' + esc(sub) + '</div>' +
+                    (m.note ? '<div class="text-[11px] text-slate-300 bg-ef-bg px-2.5 py-1 rounded-lg">' + esc(m.note) + '</div>' : '') +
+                    '</div>';
+            }).join('');
+        }
+
+        function deleteMatch(id) {
+            if (!window.confirm('ลบผลแข่งนี้ใช่ไหม? (ลบจากทุกเครื่อง)')) return;
+            leagueData.matches = leagueData.matches.filter(function (m) { return m.id !== id; });
+            if (leagueData.deleted.indexOf(id) === -1) leagueData.deleted.push(id);
+            saveLeague();
+            renderAll();
+            showToast('ลบแมตช์แล้ว');
+        }
+
+        function renderAccountTab() {
+            var acc = getCurrentAccount();
+            var notice = $('locked-account-notice'), formRow = $('register-form-row');
+            if (acc) {
+                notice.classList.remove('hidden');
+                notice.innerHTML = 'เครื่องนี้ล็อกบัญชีเป็น <strong class="text-ef-yellow">' + esc(acc.name) + '</strong> แล้ว ไม่สามารถเปลี่ยนชื่อได้';
+                formRow.classList.add('hidden');
+            } else {
+                notice.classList.add('hidden');
+                notice.innerHTML = '';
+                formRow.classList.remove('hidden');
+            }
+
+            $('roster-list').innerHTML = leagueData.players.length
+                ? leagueData.players.map(function (p) {
+                    var mine = acc && acc.playerId === p.id;
+                    return '<div class="py-2 flex items-center justify-between text-xs"><span class="font-semibold text-white">' + esc(p.name) + '</span>' +
+                        '<span class="' + (mine ? 'text-ef-yellow font-bold' : 'text-slate-400') + '">' + (mine ? 'บัญชีของคุณ' : 'ผู้เล่นในลีก') + '</span></div>';
+                }).join('')
+                : '<div class="py-2 text-xs text-slate-400">ยังไม่มีผู้เล่นในลีก</div>';
+
+            var roomInput = $('cloud-room-input'), urlInput = $('cloud-db-url-input');
+            if (urlInput && document.activeElement !== urlInput) urlInput.value = cloudConfig.dbUrl || '';
+            if (roomInput && document.activeElement !== roomInput) roomInput.value = cloudConfig.roomCode || DEFAULT_ROOM_CODE;
+            updateCloudBadge();
+        }
+
+        function changeMode(mode) {
+            rankingMode = mode === 'elo' ? 'elo' : 'pts';
+            var on = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-yellow text-ef-bg';
+            var off = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-bg text-slate-400 border border-ef-border';
+            $('btn-mode-pts').className = rankingMode === 'pts' ? on : off;
+            $('btn-mode-elo').className = rankingMode === 'elo' ? on : off;
+            $('mode-caption').textContent = rankingMode === 'elo'
+                ? 'เรียงตามคะแนน Elo Rating (โบนัสชนะขาด 2-0)'
+                : 'เรียงตามแต้มลีก (PTS) → ผลต่างเกม → ประตูได้เสีย';
+            renderStandings();
+        }
+
+        function copyShareText() {
+            var list = getStandingsWithArrows();
+            if (!list.length) { showToast('ยังไม่มีข้อมูลอันดับสำหรับแชร์'); return; }
+            var lines = list.map(function (p) {
+                var arrow = p.delta > 0 ? '▲+' + p.delta : (p.delta < 0 ? '▼' + p.delta : '▬');
+                var val = rankingMode === 'elo' ? p.elo + ' ELO' : p.pts + ' PTS';
+                return '#' + p.rank + ' ' + p.name + ' (' + p.w + 'W-' + p.l + 'L, เกม ' + p.gw + '-' + p.gl + ') • ' + val + ' ' + arrow;
+            });
+            copyTextSafe('⚽ eFootball BO3 Ranking\n' + lines.join('\n'), 'คัดลอกตารางอันดับสำหรับแชร์แล้ว!');
+        }
+
+        function resetLeague() {
+            if (!window.confirm('รีเซ็ตข้อมูลลีกทั้งหมด? ผู้เล่นและผลแข่งจะถูกลบจากทุกเครื่อง กู้คืนไม่ได้')) return;
+            leagueData = defaultData();
+            leagueData.resetAt = Date.now();
+            currentAccountId = null;
+            gameDrafts = freshDrafts();
+            try { localStorage.removeItem(SESSION_ACC_KEY); } catch (e) {}
+            try { window.name = ''; } catch (e) {}
+            saveLeague();
+            renderAll();
+            switchTab('standings');
+            showToast('รีเซ็ตข้อมูลลีกแล้ว');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+            var target = $('panel-' + tab);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(function (btn) {
+                var active = btn.getAttribute('data-nav') === tab;
+                btn.className = active
+                    ? 'nav-item py-1.5 rounded-xl flex flex-col items-center text-ef-yellow font-semibold text-xs'
+                    : 'nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs';
+            });
+
+            if (tab === 'record') { renderSelects(); refreshMatchPreview(); }
+            else if (tab === 'account') renderAccountTab();
+            else if (tab === 'history') renderHistory();
+            else if (tab === 'standings') renderStandings();
+            window.scrollTo(0, 0);
+        }
+
+        // ==========================================
+        // EVENTS
+        // ==========================================
+        function bindEvents() {
+            $('btn-header-sync').addEventListener('click', function () { syncNow({ toast: true }); });
+            $('btn-mode-pts').addEventListener('click', function () { changeMode('pts'); });
+            $('btn-mode-elo').addEventListener('click', function () { changeMode('elo'); });
+            $('btn-share-table').addEventListener('click', copyShareText);
+            $('select-p1').addEventListener('change', refreshMatchPreview);
+            $('select-p2').addEventListener('change', refreshMatchPreview);
+            $('btn-save-series').addEventListener('click', submitBO3Series);
+            $('btn-register-account').addEventListener('click', registerOneTimeAccount);
+            $('reg-name-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') registerOneTimeAccount(); });
+            $('btn-copy-room').addEventListener('click', copyRoomCode);
+            $('btn-save-cloud').addEventListener('click', saveCloudConfig);
+            $('btn-pull-cloud').addEventListener('click', function () { syncNow({ toast: true }); });
+            $('btn-reset-league').addEventListener('click', resetLeague);
+
+            document.querySelectorAll('.nav-item').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var tab = btn.getAttribute('data-nav');
+                    if (tab) switchTab(tab);
+                });
+            });
+
+            document.addEventListener('click', function (event) {
+                var el = event.target.closest('[data-action]');
+                if (!el) return;
+                var action = el.getAttribute('data-action');
+                if (action === 'open-account') switchTab('account');
+                else if (action === 'open-record') switchTab('record');
+                else if (action === 'step-score') stepScore(Number(el.getAttribute('data-idx')), el.getAttribute('data-side'), Number(el.getAttribute('data-delta')));
+                else if (action === 'pick-pk') pickPK(Number(el.getAttribute('data-idx')), el.getAttribute('data-who'));
+                else if (action === 'delete-match') { var id = el.getAttribute('data-id'); if (id) deleteMatch(id); }
+            });
+        }
+
+        function init() {
+            try {
+                loadCloudConfig();
+                loadLeague();
+                bindEvents();
+                renderAll();
+                syncNow({});
+                setInterval(function () { if (!document.hidden) syncNow({}); }, AUTO_SYNC_MS);
+                document.addEventListener('visibilitychange', function () { if (!document.hidden) syncNow({}); });
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : err));
+                if (window.console) console.error(err);
+            }
+        }
+
+        window.addEventListener('error', function (e) {
+            if (window.console) console.error(e.error || e.message);
+        });
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+        else init();
+    })();
+    </script>
+</body>
+</html>
