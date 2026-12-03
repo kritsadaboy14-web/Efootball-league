@@ -102,6 +102,41 @@
             </div>
         </section>
 
+        <section id="panel-revenge" class="tab-panel space-y-3">
+            <div class="bg-ef-card border border-ef-cyan/35 rounded-2xl p-3.5">
+                <h2 class="text-sm font-bold text-white">🔥 ลิสต์แก้มือของบัญชีคุณ</h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">ดูจากผลซีรีส์ล่าสุดที่เจอกันแต่ละคู่ ถ้าแพ้ล่าสุดต้องไปแก้มือ</p>
+            </div>
+            <div id="revenge-no-account" class="hidden bg-ef-card border border-ef-yellow/40 rounded-2xl p-4 space-y-3">
+                <p class="text-xs text-slate-300">ลงทะเบียนชื่อบัญชีที่แท็บ "บัญชี" ก่อน ระบบจะแสดงลิสต์แก้มือของบัญชีคุณ</p>
+                <button type="button" data-action="open-account" class="w-full py-2.5 rounded-xl bg-ef-yellow text-ef-bg font-bold text-xs">ไปลงทะเบียน</button>
+            </div>
+            <div id="revenge-content" class="space-y-3">
+                <div id="revenge-headline" class="rounded-2xl p-3.5 border text-sm font-semibold"></div>
+                <div class="bg-ef-card border border-rose-500/40 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-rose-400">🔥 ต้องไปแก้มือ (แพ้ล่าสุด)</h3>
+                        <span id="count-revenge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">0 คน</span>
+                    </div>
+                    <div id="list-revenge" class="space-y-2"></div>
+                </div>
+                <div class="bg-ef-card border border-amber-400/30 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-amber-300">⚡ ยังไม่เคยเจอกัน</h3>
+                        <span id="count-unplayed" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-400/30">0 คน</span>
+                    </div>
+                    <div id="list-unplayed" class="space-y-2"></div>
+                </div>
+                <div class="bg-ef-card border border-emerald-500/30 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-emerald-400">🛡️ กำราบอยู่หมัด (ชนะล่าสุด)</h3>
+                        <span id="count-dominated" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 คน</span>
+                    </div>
+                    <div id="list-dominated" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
         <section id="panel-record" class="tab-panel space-y-3">
             <div class="bg-ef-card border border-ef-border rounded-2xl p-4 space-y-4">
                 <div class="flex items-center justify-between border-b border-ef-border pb-3 gap-2">
@@ -203,8 +238,9 @@
     </main>
 
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0A1022]/95 backdrop-blur border-t border-ef-border px-2 py-1.5">
-        <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1">
+        <div class="max-w-2xl mx-auto grid grid-cols-5 gap-1">
             <button type="button" data-nav="standings" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-ef-yellow font-semibold text-xs"><span>🏆</span><span class="text-[11px] mt-0.5">อันดับ</span></button>
+            <button type="button" data-nav="revenge" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs"><span>🔥</span><span class="text-[11px] mt-0.5">แก้มือ</span></button>
             <button type="button" data-nav="record" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs"><span>➕</span><span class="text-[11px] mt-0.5">ส่งผลแข่ง</span></button>
             <button type="button" data-nav="history" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs"><span>📜</span><span class="text-[11px] mt-0.5">ประวัติ</span></button>
             <button type="button" data-nav="account" class="nav-item py-1.5 rounded-xl flex flex-col items-center text-slate-400 text-xs"><span>👤</span><span class="text-[11px] mt-0.5">บัญชี</span></button>
@@ -692,6 +728,7 @@
             buildGameInputs();
             refreshMatchPreview();
             renderHistory();
+            renderRevenge();
             renderAccountTab();
         }
 
@@ -949,6 +986,104 @@
             updateCloudBadge();
         }
 
+
+        // ==========================================
+        // REVENGE LIST (per account)
+        // ==========================================
+        function computeRevenge(playerId) {
+            var out = { revenge: [], unplayed: [], dominated: [] };
+            var sorted = leagueData.matches.slice().sort(function (a, b) { return b.ts - a.ts; });
+            leagueData.players.forEach(function (opp) {
+                if (opp.id === playerId) return;
+                var last = null;
+                for (var i = 0; i < sorted.length; i++) {
+                    var m = sorted[i];
+                    var pair = (m.homeId === playerId && m.awayId === opp.id) || (m.homeId === opp.id && m.awayId === playerId);
+                    if (!pair) continue;
+                    var r = evalBO3(m.games || []);
+                    if (!r.seriesWinner) continue;
+                    last = { m: m, r: r };
+                    break;
+                }
+                if (!last) { out.unplayed.push({ opp: opp }); return; }
+                var iAmHome = last.m.homeId === playerId;
+                var myW = iAmHome ? last.r.w1 : last.r.w2;
+                var oppW = iAmHome ? last.r.w2 : last.r.w1;
+                var h2h = { w: 0, l: 0 };
+                sorted.forEach(function (x) {
+                    var pr = (x.homeId === playerId && x.awayId === opp.id) || (x.homeId === opp.id && x.awayId === playerId);
+                    if (!pr) return;
+                    var rr = evalBO3(x.games || []);
+                    if (!rr.seriesWinner) return;
+                    var meHome = x.homeId === playerId;
+                    var iWon = (rr.seriesWinner === 'p1') === meHome;
+                    if (iWon) h2h.w++; else h2h.l++;
+                });
+                var row = { opp: opp, myW: myW, oppW: oppW, ts: last.m.ts, h2h: h2h };
+                if (myW > oppW) out.dominated.push(row); else out.revenge.push(row);
+            });
+            return out;
+        }
+
+        function fmtDate(ts) {
+            try {
+                return new Date(ts).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+            } catch (e) { return ''; }
+        }
+
+        function renderRevenge() {
+            var acc = getCurrentAccount();
+            var noAcc = $('revenge-no-account'), content = $('revenge-content');
+            if (!acc) {
+                noAcc.classList.remove('hidden');
+                content.classList.add('hidden');
+                return;
+            }
+            noAcc.classList.add('hidden');
+            content.classList.remove('hidden');
+
+            var d = computeRevenge(acc.playerId);
+            function names(arr) { return arr.map(function (x) { return x.opp.name; }).join(' '); }
+
+            var head = $('revenge-headline');
+            if (d.revenge.length) {
+                head.className = 'rounded-2xl p-3.5 border text-sm font-semibold bg-rose-500/10 border-rose-500/40 text-rose-200';
+                head.textContent = acc.name + ' ต้องไปแก้มือกับ ' + names(d.revenge);
+            } else if (d.unplayed.length) {
+                head.className = 'rounded-2xl p-3.5 border text-sm font-semibold bg-amber-400/10 border-amber-400/40 text-amber-200';
+                head.textContent = acc.name + ' ไม่มีคนต้องแก้มือ แต่ยังไม่เคยเจอ ' + names(d.unplayed);
+            } else if (d.dominated.length) {
+                head.className = 'rounded-2xl p-3.5 border text-sm font-semibold bg-emerald-500/10 border-emerald-500/40 text-emerald-200';
+                head.textContent = acc.name + ' ชนะล่าสุดทุกคนที่เคยเจอ ไม่มีใครต้องแก้มือ';
+            } else {
+                head.className = 'rounded-2xl p-3.5 border text-sm font-semibold bg-ef-bg border-ef-border text-slate-300';
+                head.textContent = 'ยังไม่มีผู้เล่นคนอื่นในลีก';
+            }
+
+            $('count-revenge').textContent = d.revenge.length + ' คน';
+            $('count-unplayed').textContent = d.unplayed.length + ' คน';
+            $('count-dominated').textContent = d.dominated.length + ' คน';
+
+            function rowHtml(x, kind) {
+                var color = kind === 'revenge' ? 'text-rose-300' : 'text-emerald-300';
+                return '<div class="bg-ef-bg border border-ef-border rounded-xl px-3 py-2 flex items-center justify-between gap-2">' +
+                    '<div class="min-w-0"><div class="text-sm font-bold text-white truncate">' + esc(x.opp.name) + '</div>' +
+                    '<div class="text-[10px] text-slate-400">ล่าสุด ' + esc(fmtDate(x.ts)) + ' • เจอกันรวม ชนะ ' + x.h2h.w + ' แพ้ ' + x.h2h.l + '</div></div>' +
+                    '<div class="font-esport font-bold text-base ' + color + ' shrink-0">' + x.myW + ' - ' + x.oppW + '</div></div>';
+            }
+            $('list-revenge').innerHTML = d.revenge.length
+                ? d.revenge.map(function (x) { return rowHtml(x, 'revenge'); }).join('')
+                : '<div class="text-[11px] text-slate-400">ไม่มี ไม่ได้แพ้ใครล่าสุด</div>';
+            $('list-dominated').innerHTML = d.dominated.length
+                ? d.dominated.map(function (x) { return rowHtml(x, 'dominated'); }).join('')
+                : '<div class="text-[11px] text-slate-400">ยังไม่มี</div>';
+            $('list-unplayed').innerHTML = d.unplayed.length
+                ? d.unplayed.map(function (x) {
+                    return '<div class="bg-ef-bg border border-ef-border rounded-xl px-3 py-2 text-sm font-bold text-white">' + esc(x.opp.name) + '</div>';
+                }).join('')
+                : '<div class="text-[11px] text-slate-400">เจอครบทุกคนแล้ว</div>';
+        }
+
         function changeMode(mode) {
             rankingMode = mode === 'elo' ? 'elo' : 'pts';
             var on = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-ef-yellow text-ef-bg';
@@ -1001,6 +1136,7 @@
             if (tab === 'record') { renderSelects(); refreshMatchPreview(); }
             else if (tab === 'account') renderAccountTab();
             else if (tab === 'history') renderHistory();
+            else if (tab === 'revenge') renderRevenge();
             else if (tab === 'standings') renderStandings();
             window.scrollTo(0, 0);
         }
