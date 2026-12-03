@@ -335,7 +335,7 @@
                     .sort(function (x, y) { return (x.ts || 0) - (y.ts || 0); }),
                 deleted: Object.keys(deletedSet),
                 resetAt: resetAt
-                            };
+            };
         }
 
         // ==========================================
@@ -735,7 +735,6 @@
                             '<div class="text-[11px] text-slate-400 truncate">' + p.mp + ' ซีรีส์ • <span class="text-emerald-400">' + p.w + 'W</span>-<span class="text-rose-400">' + p.l + 'L</span> • เกม ' + p.gw + '-' + p.gl + ' • ประตู ' + p.gf + '-' + p.ga + '</div>' +
                         '</div>' +
                     '</div>' +
-                    '<div clas
                     '<div class="flex items-center gap-2 shrink-0">' +
                         '<div class="text-right"><div class="font-esport font-bold text-lg leading-none ' + scoreColor + '">' + scoreVal + '</div>' +
                         '<div class="text-[9px] text-slate-400 mt-0.5">' + (rankingMode === 'elo' ? 'ELO' : 'PTS') + '</div></div>' +
